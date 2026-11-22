@@ -121,8 +121,8 @@ teacher-forced forward pass gives the probability of the "no hallucinated spans"
 (`detectors/causal_lm.py`). Lynx writes its reasoning before a PASS/FAIL verdict, so it is
 generated greedily and the score is read from the token probabilities at the verdict
 (`detectors/lynx.py`). Training-data overlap: LettuceDetect was trained on RAGTruth train, and Lynx
-v1.1 on CovidQA, PubMedQA and RAGTruth, so MedHallu is Lynx's only unseen dataset; `report` notes
-this under the summary tables.
+v1.1 on CovidQA, PubMedQA and RAGTruth; MedHallu is built from PubMedQA too, so no dataset here is
+fully unseen for Lynx. `report` notes this under the summary tables.
 
 **Adding a detector:** subclass `Detector` (`detectors/base.py` documents the contract), pin the
 model revision, return P(hallucinated) in [0, 1], register the class in `detectors/__init__.py`,

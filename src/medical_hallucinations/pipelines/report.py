@@ -23,8 +23,8 @@ METHODS = ("raw", "platt", "temperature", "isotonic")
 TRAINING_OVERLAP = {
     "lettucedetect": "trained on RAGTruth train data; we use RAGTruth test only",
     "lettucedetect-v1": "trained on RAGTruth train data; we use RAGTruth test only",
-    "lynx": "trained on CovidQA, PubMedQA and RAGTruth data, so MedHallu is its only "
-            "unseen dataset here; its other results may be inflated",
+    "lynx": "trained on CovidQA, PubMedQA and RAGTruth data; MedHallu is also built from "
+            "PubMedQA questions and passages, so none of our datasets is fully unseen for it",
 }
 
 

@@ -17,8 +17,8 @@ into FAIL and PASS spellings. The verdict is conditioned on the model's own
 reasoning, exactly as Lynx is meant to be used.
 
 Training-data overlap: Lynx v1.1 was trained on CovidQA, PubMedQA and RAGTruth
-data, so its results on ragbench_covidqa, ragbench_pubmedqa and ragtruth_qa
-may be inflated; MedHallu is its only unseen dataset here.
+data. MedHallu is built from PubMedQA questions and passages as well, so none
+of our datasets is fully unseen for Lynx.
 
 Runs on vLLM (Linux + NVIDIA GPU); see vllm_engine.py.
 """

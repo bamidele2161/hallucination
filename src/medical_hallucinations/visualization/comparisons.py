@@ -119,13 +119,15 @@ def plot_comparisons(rows: list[dict[str, Any]], figures_dir: str | Path) -> lis
                                 colors=detector_colors, ci=ci)
         axis.set_title(title, loc="left", fontsize=10, color=INK)
         axis.set_ylim(0, 1.05)
+    from matplotlib.lines import Line2D
+
     axes[0].axhline(0.5, color=MUTED, linestyle="--", linewidth=1)
-    axes[0].text(-0.45, 0.515, "chance", color=MUTED, fontsize=8, ha="left")
-    figure.legend(handles=handles, title="Detector", fontsize=8, title_fontsize=8,
-                  frameon=False, loc="upper right")
+    chance = Line2D([], [], color=MUTED, linestyle="--", linewidth=1, label="chance (AUROC 0.5)")
+    figure.legend(handles=handles + [chance], fontsize=8, frameon=False, loc="lower center",
+                  ncol=len(handles) + 1)
     figure.suptitle("Detection on the evaluation partition, general vs medical", x=0.01,
                     ha="left", fontsize=11, color=INK)
-    figure.tight_layout()
+    figure.tight_layout(rect=(0, 0.07, 1, 1))
     paths.append(out / "detection.png")
     figure.savefig(paths[-1], dpi=150)
     plt.close(figure)
@@ -138,8 +140,9 @@ def plot_comparisons(rows: list[dict[str, Any]], figures_dir: str | Path) -> lis
          "ece_ci_low": row[f"ece_{method}_ci_low"], "ece_ci_high": row[f"ece_{method}_ci_high"]}
         for row in rows for method in METHODS
     ]
+    # One shared y-scale, so detectors can be compared panel to panel.
     figure, axes = plt.subplots(len(detectors), 1, figsize=(9, 3.2 * len(detectors)),
-                                sharex=True, squeeze=False)
+                                sharex=True, sharey=True, squeeze=False)
     for axis, detector in zip(axes[:, 0], detectors):
         handles = _grouped_bars(
             axis, [r for r in long_rows if r["detector"] == detector], datasets,
