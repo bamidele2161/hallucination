@@ -1,146 +1,241 @@
 # Medical Hallucination Detectors
 
-**Trusting Hallucination Detectors in Medicine: A Training-Free Analysis of Accuracy and Confidence Calibration**.
+**Trusting Hallucination Detectors in Medicine: A Training-Free Analysis of Accuracy and Confidence Calibration**
 
-Frozen, pretrained hallucination detectors are run in inference mode on general-domain
-(RAGTruth QA) and biomedical (RAGBench CovidQA/PubMedQA, MedHallu) question answering, then
-evaluated for detection (RQ1), calibration (RQ2), and post-hoc recalibration (RQ3).
+## Project Overview
 
-Label convention everywhere: `1 = hallucinated`, and every detector score is converted to
-`P(hallucinated)`.
+Large language models can generate answers that contain incorrect or unsupported information, even when they use retrieved documents to support their responses. This is known as hallucination.
 
-## Pipeline
+In medical applications, these errors can be particularly concerning because inaccurate information may affect clinical decisions.
 
-| Stage | Command | Output | Status |
-|---|---|---|---|
-| 1. Prepare data | `prepare` | `data/processed/<dataset>.jsonl`, `data/splits/<dataset>.json` | done |
-| 2. Detector inference | `infer --detector <name>` | `results/predictions/<name>/<dataset>.jsonl` | HHEM done; LettuceDetect, MiniCheck, Lynx ready (GPU) |
-| 3. Detection metrics (RQ1) | `evaluate` | `results/metrics/detection.{csv,json}` | done |
-| 4. Calibration metrics (RQ2) | `calibrate`, `plot` | `results/metrics/calibration.{csv,json}` (ECE, Brier), `results/figures/reliability/` | done |
-| 5. Post-hoc calibration (RQ3) | `calibrate` | same table, one row per method; `results/metrics/calibrators.json` | done |
-| 6. Remaining detectors | `infer --detector minicheck` / `lynx` | MiniCheck and Lynx adapters on vLLM | ready, needs GPU run |
-| 7. Reporting | `report` | `results/metrics/summary.{csv,json,md}`, `results/figures/comparison/` | done |
-| Ext. 2. Safety gate | `selective` | `results/metrics/selective/`, `results/figures/selective/` | done |
+This project evaluates five pretrained hallucination detectors to investigate how well they identify hallucinations in general and medical question-answering tasks. We also examine whether their confidence scores are reliable and whether calibration techniques can improve them.
 
-Each dataset is split by `source_id` (answers to the same question never straddle the split)
-into a **calibration** partition (20%), used only to fit calibrators and tune thresholds, and an
-**evaluation** partition (80%) that all reported metrics use.
+All detectors are used without additional training or fine-tuning.
 
-| Dataset | Raw file(s) in `data/raw/` | Used split | Labels |
-|---|---|---|---|
-| `ragtruth_qa` | `ragtruth/{source_info,response}.jsonl` | test (LettuceDetect trained on train) | human spans |
-| `ragbench_covidqa` | `ragbench/covidqa/test.parquet` | test | GPT-4o annotator |
-| `ragbench_pubmedqa` | `ragbench/pubmedqa/test.parquet` | test | GPT-4-turbo annotator |
-| `medhallu` | `medhallu/pqa_labeled.parquet` | all (pairs, 50% hallucinated) | constructed |
+## Research Questions
 
-## Layout
+The project focuses on three research questions:
+
+- **RQ1 – Detection:** How accurately can pretrained detectors identify hallucinations in medical question-answering tasks compared with general-domain tasks?
+- **RQ2 – Calibration:** Are detector confidence scores reliable, and does calibration change across general and medical domains?
+- **RQ3 – Recalibration:** Can post-hoc calibration improve the reliability of detector confidence scores?
+
+## Datasets
+
+We evaluate the detectors on four datasets:
+
+| Dataset | Domain | Description |
+|---|---|---|
+| RAGTruth QA | General | Human-annotated hallucinations in question-answering responses |
+| RAGBench CovidQA | Medical | Question answering based on COVID-19 research |
+| RAGBench PubMedQA | Medical | Biomedical research question answering |
+| MedHallu | Medical | Expert-labelled correct and generated hallucinated answers |
+
+Each dataset is divided into two partitions:
+- **Calibration (20%):** Used to fit calibration methods and tune thresholds.
+- **Evaluation (80%):** Used to measure final model performance.
+
+Answers from the same source question are kept in the same partition to prevent data leakage.
+
+## Hallucination Detectors
+
+Five pretrained detectors are evaluated:
+
+| Detector | Model |
+|---|---|
+| HHEM-2.1-Open | Vectara HHEM |
+| LettuceDetect-v2 | Qwen-based detector |
+| LettuceDetect-v1 | ModernBERT-based detector |
+| MiniCheck-7B | Bespoke MiniCheck |
+| Lynx-8B | PatronusAI Lynx |
+
+All detector outputs are converted into a common score representing the probability that an answer contains a hallucination.
+
+## Methodology
+
+The experimental pipeline consists of the following stages:
+
+1. **Data preparation:** Load, process, and split the datasets.
+2. **Detector inference:** Run each pretrained detector on the questions, retrieved passages, and answers.
+3. **Detection evaluation:** Measure performance using AUROC and F1-score.
+4. **Calibration evaluation:** Measure confidence reliability using Expected Calibration Error (ECE) and Brier Score.
+5. **Post-hoc recalibration:** Apply Platt scaling, temperature scaling, and isotonic regression to improve confidence calibration.
+6. **Visualization and reporting:** Generate comparison plots, reliability diagrams, and summary tables.
+
+The detectors remain frozen throughout the experiments. Only the post-hoc calibration methods are fitted using the calibration partition.
+
+**Label convention:** `1 = hallucinated`. All detector scores represent `P(hallucinated)`.
+
+## Key Findings
+
+The experiments revealed several important findings:
+
+- **Performance decreases in medical settings:** Most detectors perform worse on medical datasets than on general-domain data.
+- **PubMedQA is particularly challenging:** All five detectors struggle to distinguish hallucinated from supported answers on this dataset.
+- **MiniCheck is relatively consistent:** It maintains comparatively strong detection performance across different domains.
+- **Raw confidence scores are unreliable:** Several detectors show substantial calibration errors, particularly on medical datasets.
+- **Platt scaling improves calibration:** It reduces ECE in 18 out of 20 detector-dataset combinations and brings all medical ECE scores to 0.10 or below.
+- **Calibration does not guarantee detection quality:** Improving confidence reliability does not necessarily improve a detector's ability to distinguish hallucinated answers from correct ones.
+
+Overall, the results show that pretrained hallucination detectors should not automatically be trusted when applied to medical question-answering systems.
+
+## Repository Structure
 
 ```text
-src/medical_hallucinations/
-  schemas.py      # Shared record contract and validation
-  datasets/       # Loaders, JSONL helpers, dataset registry, source-grouped splits
-  detectors/      # Detector contract, registry, adapters, shared causal-LM scorer
-  evaluation/     # F1, AUROC, ECE, Brier, grouped bootstrap CIs, threshold tuning
-  calibration/    # Platt, temperature, isotonic calibrators (fit/predict)
-  visualization/  # Reliability diagrams and comparisons (stages 4, 7)
-  pipelines/      # prepare -> inference -> evaluate -> calibrate
-  cli.py          # Command-line entry point
+hallucination/
+│
+├── artifacts/       # Model and experiment artifacts
+├── configs/         # Configuration files
+├── data/            # Raw and processed datasets
+├── notebooks/       # Experiment notebooks
+├── src/             # Main project source code
+│   └── medical_hallucinations/
+│       ├── datasets/
+│       ├── detectors/
+│       ├── evaluation/
+│       ├── calibration/
+│       ├── visualization/
+│       └── pipelines/
+│
+├── tests/           # Unit tests
+├── results/         # Predictions, metrics, and figures
+├── README.md
+└── pyproject.toml
 ```
 
-## Usage
+## Installation and Usage
 
-Each detector gets its own environment, since their pins conflict (HHEM needs
-`torch==2.2.2`/`transformers==4.44.2`; LettuceDetect-v2 needs `torch>=2.6`/`transformers>=5.5`;
-MiniCheck and Lynx share a vLLM environment, which brings its own torch).
-The data/evaluation environment needs no torch. Predictions are plain JSONL, so inference can
-run on a GPU machine and the `results/predictions/` files can be copied back for evaluation.
+The project uses Python. Detector environments are separated because some models require different library versions and dependencies.
+
+### 1. Install the project dependencies
 
 ```bash
-# Data, evaluation, tests
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -e '.[data,plot,dev]'
-medical-hallucinations prepare
-python -m unittest discover -s tests
+python3 -m venv .venv
+source .venv/bin/activate
 
-# HHEM inference (Python 3.11/3.12)
+python -m pip install -e '.[data,plot,dev]'
+```
+
+### 2. Prepare the datasets
+
+```bash
+medical-hallucinations prepare
+```
+
+### 3. Run detector inference
+
+Detector inference requires the corresponding model dependencies and, for some detectors, a CUDA-compatible GPU.
+
+Each detector family has its own environment:
+
+```bash
+# HHEM (CPU is fine; Python 3.11/3.12)
 python3.12 -m venv .venv-hhem && .venv-hhem/bin/python -m pip install -e '.[hhem]'
 HF_HOME=$PWD/artifacts/huggingface .venv-hhem/bin/medical-hallucinations infer --detector hhem
 
-# LettuceDetect on a CUDA GPU (Python 3.11+; v2 is a 2B model, bf16 on GPU)
+# LettuceDetect v2 and v1 on a CUDA GPU
 python3.12 -m venv .venv-lettuce && .venv-lettuce/bin/python -m pip install -e '.[lettucedetect]'
-.venv-lettuce/bin/python -m medical_hallucinations.detectors.lettucedetect   # smoke test
 .venv-lettuce/bin/medical-hallucinations infer --detector lettucedetect --device cuda
+.venv-lettuce/bin/medical-hallucinations infer --detector lettucedetect-v1 --device cuda
 
 # MiniCheck-7B and Lynx-8B on vLLM (Linux + NVIDIA GPU, ~16 GB each in bf16)
 python3.12 -m venv .venv-vllm && .venv-vllm/bin/python -m pip install -e '.[vllm]'
-.venv-vllm/bin/python -m medical_hallucinations.detectors.minicheck   # smoke test
-.venv-vllm/bin/python -m medical_hallucinations.detectors.lynx        # smoke test
 .venv-vllm/bin/medical-hallucinations infer --detector minicheck --device cuda --batch-size 64
 .venv-vllm/bin/medical-hallucinations infer --detector lynx --device cuda --batch-size 64
-
-medical-hallucinations evaluate
-medical-hallucinations calibrate   # --methods platt temperature isotonic --n-bins 10
-medical-hallucinations plot        # reliability diagrams
-medical-hallucinations report      # summary tables and comparison figures
-medical-hallucinations selective   # extension 2: detectors as a safety gate (CPU, ~30 s)
 ```
-
-`infer` options: `--device` (`auto` picks cuda, then mps, then cpu), `--batch-size`, `--limit N`,
-and repeatable `--option KEY=VALUE` passed to the adapter (e.g. `--option dtype=float16` on GPUs
-without bfloat16). The vLLM detectors accept `--option gpu_memory_utilization=0.5` (share of GPU
-memory to reserve) and `--option max_model_len=32768`; larger `--batch-size` values let vLLM batch
-generation.
-
-Inference appends after every batch, so rerunning `infer` resumes an interrupted run; a
-half-written last line is dropped and rescored. Each prediction stores the detector revision and
-an `input_hash` of the question, passage, and answer, and resuming refuses a cache whose revision
-or text no longer matches. Use `--limit N` for a quick smoke test; `evaluate` reports `coverage`
-below 100% for partial runs.
-
-To run on another (GPU) machine, copy the repository and `data/processed/` there (or rerun
-`prepare` on the same raw files; the split is deterministic), run `infer`, and copy
-`results/predictions/<detector>/` back.
-
-Calibration uses the **positive-class** convention: a score is P(hallucinated) and is compared
-with the observed hallucination rate in 10 equal-width bins (`[k/10, (k+1)/10)`, with 1.0 in
-the last bin; empty bins are skipped). Calibrators are fitted on the calibration partition only
-and are skipped (null metrics) when its scored rows contain a single class. Platt and
-temperature scaling act on the score's log-odds, clipped at `1e-6`; isotonic regression clips
-out-of-range scores to its fitted endpoints.
-
-## Extension 2: detectors as a safety gate
-
-`selective` reuses the cached scores (no GPU). An answer is auto-approved when its score is
-below a threshold and reviewed otherwise. Two risk definitions are reported: **selective
-risk** (share of approved answers that are hallucinated) and **miss rate** (share of all
-hallucinations that get approved). For limits of 1%, 5% and 10%, thresholds come from three
-rules: *achievable* (best threshold on the evaluation data itself, an upper bound), *tuned*
-(best on the calibration partition, no guarantee) and *guaranteed* (conformal risk control
-for the miss rate; Learn-then-Test with a Bonferroni-corrected binomial test, delta 0.1, for
-the selective risk). A cost-sensitive gate (a missed hallucination costs `C` reviews) compares
-the threshold implied by raw or recalibrated probabilities (approve when p < 1/C) with one
-re-tuned on the calibration partition, over a sweep of `C`. Transfer tables apply calibrators
-and thresholds fitted on general-domain data to medical data. Intervals are 95% grouped
-bootstrap intervals with each threshold held fixed. `summary.md` holds the report tables.
-
-## Detectors
-
-| CLI name | Model | Input | P(hallucinated) |
-|---|---|---|---|
-| `hhem` | `vectara/hallucination_evaluation_model` | passage, answer | 1 - P(consistent) |
-| `lettucedetect` | `KRLabsOrg/lettucedect-v2-qwen-2b` (generative) | question, passage, answer | 1 - P(model replies `{"hallucinated_spans": []}`) |
-| `lettucedetect-v1` | `KRLabsOrg/lettucedect-large-modernbert-en-v1` | question, passage, answer | max token hallucination probability |
-| `minicheck` | `bespokelabs/Bespoke-MiniCheck-7B` (official `minicheck` package) | passage, answer | 1 - min over answer sentences of P(supported) |
-| `lynx` | `PatronusAI/Llama-3-Patronus-Lynx-8B-Instruct-v1.1` (generative) | question, passage, answer | P(FAIL) / (P(FAIL) + P(PASS)) at its verdict token |
 
 LettuceDetect-v2 only emits spans, so its score is read from its own token probabilities: one
 teacher-forced forward pass gives the probability of the "no hallucinated spans" reply
-(`detectors/causal_lm.py`). Lynx writes its reasoning before a PASS/FAIL verdict, so it is
-generated greedily and the score is read from the token probabilities at the verdict
-(`detectors/lynx.py`). Training-data overlap: LettuceDetect was trained on RAGTruth train, and Lynx
-v1.1 on CovidQA, PubMedQA and RAGTruth; MedHallu is built from PubMedQA too, so no dataset here is
-fully unseen for Lynx. `report` notes this under the summary tables.
+(`detectors/causal_lm.py`). Lynx writes its reasoning before a PASS/FAIL verdict, so its score
+is read from the token probabilities at the verdict (`detectors/lynx.py`). Every cached score
+stores the model revision and a fingerprint of its input, and an interrupted run resumes.
 
-**Adding a detector:** subclass `Detector` (`detectors/base.py` documents the contract), pin the
-model revision, return P(hallucinated) in [0, 1], register the class in `detectors/__init__.py`,
-and add a conversion test. `infer`, `evaluate`, `calibrate`, and `plot` then work unchanged.
+### 4. Evaluate and calibrate
+
+```bash
+medical-hallucinations evaluate
+medical-hallucinations calibrate
+medical-hallucinations plot
+medical-hallucinations report
+medical-hallucinations selective   # extension 2: detectors as a safety gate (CPU, under a minute)
+python -m unittest discover -s tests
+```
+
+These commands generate evaluation metrics, calibration results, visualizations, and summary reports.
+
+## Results and Outputs
+
+The project generates:
+
+- Detection performance metrics (AUROC and F1).
+- Calibration metrics (ECE and Brier Score).
+- Reliability diagrams.
+- Detector comparison figures.
+- Summary tables in CSV, JSON, and Markdown formats.
+
+Results are saved under the `results/` directory. The Word reports are built from these results:
+
+```bash
+npm install docx@9.5.1
+node report/build_report.js               # full project report
+node report/build_experiment2_report.js   # standalone extension 2 report
+```
+
+## Limitations
+
+Some limitations of this study include:
+
+- Training-data overlap between certain detectors and evaluation datasets.
+- Differences in dataset annotation methods and label quality.
+- Limited calibration samples for some datasets.
+- Only one general-domain dataset is included.
+- Good calibration does not necessarily mean good hallucination detection.
+
+These limitations should be considered when interpreting the results.
+
+## Additional Experiments (Extra Credit)
+
+As an extension of the original project, we are conducting two additional experiments based on feedback from our project advisor. These experiments investigate whether hallucination detectors rely on retrieved evidence or memorized knowledge, and whether their predictions can support safer automated decision-making.
+
+### Experiment 1: Evidence Following vs. Memorized Knowledge
+
+**Research question:** Do hallucination detectors evaluate answers against the provided passage, or do they rely on medical knowledge learned during pretraining?
+
+We will create controlled modifications to question-answering examples to test how detectors respond when the retrieved passage conflicts with known facts.
+
+The experiment includes five conditions:
+
+1. **Original passage:** The original evidence and answer.
+2. **Contradicting passage:** The passage is modified to contradict a true answer.
+3. **Consistent but false:** Both the passage and answer are changed to the same plausible but false fact.
+4. **Neutral edit:** The passage is modified without changing its factual meaning.
+5. **Original passage with false answer:** An anchor condition to measure whether detectors identify an incorrect answer despite supporting evidence being available.
+
+The same questions will be evaluated across all conditions using a paired experimental design. We will also measure the underlying models' closed-book answers and confidence to distinguish strong prior knowledge from weak prior knowledge.
+
+For Lynx, we will examine its written explanations to determine whether its reasoning relies on the retrieved passage or outside knowledge.
+
+### Experiment 2: Risk-Based Automated Answer Approval (completed)
+
+**Research question:** Can hallucination detectors safely identify answers that can be automatically approved, while sending higher-risk answers for human review?
+
+`medical-hallucinations selective` reuses the cached scores (no GPU). An answer is auto-approved when its score is below a threshold and reviewed otherwise. Two risk definitions are reported: **selective risk** (share of approved answers that are hallucinated) and **miss rate** (share of all hallucinations that get approved). For limits of 1%, 5% and 10%, thresholds come from three rules: *achievable* (best threshold on the evaluation data itself, an upper bound), *tuned* (best on the calibration partition, no guarantee) and *guaranteed* (conformal risk control for the miss rate; Learn-then-Test for the selective risk). A cost-sensitive gate compares approving when the raw or recalibrated probability is below 1/C (a missed hallucination costs C reviews) with a re-tuned threshold, over a sweep of C. Transfer tables apply calibrators and thresholds fitted on general-domain data to medical data. Intervals are 95% grouped bootstrap intervals.
+
+Main findings:
+
+- On RAGTruth the best detector can approve 76% of answers with at most 5% of approved answers hallucinated; on MedHallu and PubMedQA no detector exceeds 9%, while a perfect detector could approve 53% and 74%. The base rate explains only part of the gap.
+- Thresholds tuned on the calibration partition broke their limit on held-out data in most cases. Conformal risk control kept the miss rate within its limit on average; Learn-then-Test certified no threshold on medical data at these sample sizes.
+- Approving when the Platt-scaled probability is below 1/C beat raw scores and re-tuned thresholds in most cost settings.
+- Calibrators and thresholds fitted on general data did not transfer to medical data.
+
+Outputs: `results/metrics/selective/` (tables, including `summary.md`), `results/figures/selective/`, and the standalone report `report/Experiment2_Safety_Gate_Report.docx`.
+
+## Conclusion
+
+This project demonstrates that pretrained hallucination detectors can struggle when applied to medical question-answering tasks. Although post-hoc calibration can improve the reliability of their confidence scores, it cannot compensate for poor detection performance.
+
+The findings highlight the importance of evaluating both detection accuracy and confidence calibration before relying on hallucination detectors in high-stakes applications.
+
+## Project Report
+
+For the complete experimental methodology, detailed results, visualizations, statistical analysis, and discussion, please refer to the accompanying project report.
