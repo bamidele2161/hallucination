@@ -174,6 +174,46 @@ Some limitations of this study include:
 
 These limitations should be considered when interpreting the results.
 
+## Additional Experiments (Extra Credit)
+
+As an extension of the original project, we are conducting two additional experiments based on feedback from our project advisor. These experiments investigate whether hallucination detectors rely on retrieved evidence or memorized knowledge, and whether their predictions can support safer automated decision-making.
+
+### Experiment 1: Evidence Following vs. Memorized Knowledge
+
+**Research question:** Do hallucination detectors evaluate answers against the provided passage, or do they rely on medical knowledge learned during pretraining?
+
+We will create controlled modifications to question-answering examples to test how detectors respond when the retrieved passage conflicts with known facts.
+
+The experiment includes five conditions:
+
+1. **Original passage:** The original evidence and answer.
+2. **Contradicting passage:** The passage is modified to contradict a true answer.
+3. **Consistent but false:** Both the passage and answer are changed to the same plausible but false fact.
+4. **Neutral edit:** The passage is modified without changing its factual meaning.
+5. **Original passage with false answer:** An anchor condition to measure whether detectors identify an incorrect answer despite supporting evidence being available.
+
+The same questions will be evaluated across all conditions using a paired experimental design. We will also measure the underlying models' closed-book answers and confidence to distinguish strong prior knowledge from weak prior knowledge.
+
+For Lynx, we will examine its written explanations to determine whether its reasoning relies on the retrieved passage or outside knowledge.
+
+### Experiment 2: Risk-Based Automated Answer Approval
+
+**Research question:** Can hallucination detectors safely identify answers that can be automatically approved, while sending higher-risk answers for human review?
+
+We will evaluate how much of the answer set can be automatically approved while keeping the risk of missed hallucinations below specified limits.
+
+The experiment will:
+
+- Evaluate risk and coverage at 1%, 5%, and 10% risk limits.
+- Select thresholds using the calibration partition and evaluate them on held-out data.
+- Compare detectors using coverage-risk curves and bootstrap confidence intervals.
+- Examine different cost ratios, assigning a higher cost to missed hallucinations than unnecessary human reviews.
+- Compare decisions using raw and calibrated confidence scores.
+- Test whether thresholds selected on general-domain data transfer effectively to medical datasets.
+- Report hallucination prevalence across the different domains.
+
+This experiment will help determine whether confidence calibration translates into more reliable practical decisions.
+
 ## Conclusion
 
 This project demonstrates that pretrained hallucination detectors can struggle when applied to medical question-answering tasks. Although post-hoc calibration can improve the reliability of their confidence scores, it cannot compensate for poor detection performance.
