@@ -91,6 +91,24 @@ def _report(args: argparse.Namespace) -> None:
         print("Install the plot extra (matplotlib) for comparison figures")
 
 
+def _selective(args: argparse.Namespace) -> None:
+    from .pipelines.selective import selective_all
+
+    options = {"alphas": args.alphas, "miss_costs": args.miss_costs, "delta": args.delta}
+    tables = selective_all(**{key: value for key, value in options.items() if value is not None})
+    print(f"Saved results/metrics/selective/ ({len(tables['operating_points'])} operating "
+          f"points, {len(tables['cost'])} cost rows) and summary.md")
+    from .visualization.selective import plot_selective
+
+    try:
+        paths = plot_selective()
+    except ImportError:  # matplotlib is optional (the plot extra).
+        print("Install the plot extra (matplotlib) for figures")
+        return
+    for path in paths:
+        print(f"Saved {path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -138,6 +156,18 @@ def main() -> None:
         "report", help="Stage 7: summary tables and cross-domain comparison figures"
     )
     report.set_defaults(handler=_report)
+
+    selective = commands.add_parser(
+        "selective", help="Extension 2: detectors as a safety gate (needs numpy)"
+    )
+    selective.add_argument("--alphas", nargs="+", type=float, default=None,
+                           help="Risk limits (default: 0.01 0.05 0.10)")
+    selective.add_argument("--miss-costs", nargs="+", type=float, default=None,
+                           help="Cost of a missed hallucination, in reviews "
+                           "(default: 2 5 10 20 50 100 200 500 1000)")
+    selective.add_argument("--delta", type=float, default=None,
+                           help="Learn-then-Test failure probability (default 0.1)")
+    selective.set_defaults(handler=_selective)
 
     args = parser.parse_args()
     args.handler(args)

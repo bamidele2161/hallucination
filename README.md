@@ -20,6 +20,7 @@ Label convention everywhere: `1 = hallucinated`, and every detector score is con
 | 5. Post-hoc calibration (RQ3) | `calibrate` | same table, one row per method; `results/metrics/calibrators.json` | done |
 | 6. Remaining detectors | `infer --detector minicheck` / `lynx` | MiniCheck and Lynx adapters on vLLM | ready, needs GPU run |
 | 7. Reporting | `report` | `results/metrics/summary.{csv,json,md}`, `results/figures/comparison/` | done |
+| Ext. 2. Safety gate | `selective` | `results/metrics/selective/`, `results/figures/selective/` | done |
 
 Each dataset is split by `source_id` (answers to the same question never straddle the split)
 into a **calibration** partition (20%), used only to fit calibrators and tune thresholds, and an
@@ -81,6 +82,7 @@ medical-hallucinations evaluate
 medical-hallucinations calibrate   # --methods platt temperature isotonic --n-bins 10
 medical-hallucinations plot        # reliability diagrams
 medical-hallucinations report      # summary tables and comparison figures
+medical-hallucinations selective   # extension 2: detectors as a safety gate (CPU, ~30 s)
 ```
 
 `infer` options: `--device` (`auto` picks cuda, then mps, then cpu), `--batch-size`, `--limit N`,
@@ -105,6 +107,21 @@ the last bin; empty bins are skipped). Calibrators are fitted on the calibration
 and are skipped (null metrics) when its scored rows contain a single class. Platt and
 temperature scaling act on the score's log-odds, clipped at `1e-6`; isotonic regression clips
 out-of-range scores to its fitted endpoints.
+
+## Extension 2: detectors as a safety gate
+
+`selective` reuses the cached scores (no GPU). An answer is auto-approved when its score is
+below a threshold and reviewed otherwise. Two risk definitions are reported: **selective
+risk** (share of approved answers that are hallucinated) and **miss rate** (share of all
+hallucinations that get approved). For limits of 1%, 5% and 10%, thresholds come from three
+rules: *achievable* (best threshold on the evaluation data itself, an upper bound), *tuned*
+(best on the calibration partition, no guarantee) and *guaranteed* (conformal risk control
+for the miss rate; Learn-then-Test with a Bonferroni-corrected binomial test, delta 0.1, for
+the selective risk). A cost-sensitive gate (a missed hallucination costs `C` reviews) compares
+the threshold implied by raw or recalibrated probabilities (approve when p < 1/C) with one
+re-tuned on the calibration partition, over a sweep of `C`. Transfer tables apply calibrators
+and thresholds fitted on general-domain data to medical data. Intervals are 95% grouped
+bootstrap intervals with each threshold held fixed. `summary.md` holds the report tables.
 
 ## Detectors
 

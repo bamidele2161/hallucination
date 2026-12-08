@@ -1,13 +1,31 @@
+# Python
 __pycache__/
 *.py[cod]
-.venv/
-.pytest_cache/
-.ruff_cache/
 *.egg-info/
 build/
 dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Virtual environments (.venv, .venv-hhem, .venv-lettuce, .venv-vllm, ...)
+.venv*/
+
+# Node (only needed to rebuild the Word report)
+node_modules/
+package-lock.json
+
+# OS and editor files
 .DS_Store
 .env
+.vscode/
+.idea/
+
+# Word lock files left while a document is open
+~$*
+
+# Data, model caches and generated results: large, licensed, or reproducible
 data/raw/*
 data/processed/*
 data/splits/*
@@ -15,4 +33,9 @@ artifacts/*
 results/*
 !.gitkeep
 
-.venv-hhem/
+# Logs from inference runs (progress bars; the useful facts are in the report)
+*.log
+nohup.out
+
+# Downloaded archives
+*.zip
