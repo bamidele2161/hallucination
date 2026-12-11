@@ -20,8 +20,8 @@ def read_jsonl(path: Path):
 
 
 def load_items(path: Path):
-    meta = {}          # id -> item record (condition, fact_type, source_id, label, ...)
-    fact_type_of = {}  # group_id -> fact_type
+    meta = {}         
+    fact_type_of = {}  
     for r in read_jsonl(path):
         meta[r["id"]] = r
         fact_type_of[r["source_id"]] = r["fact_type"]

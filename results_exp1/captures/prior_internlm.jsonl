@@ -1,0 +1,60 @@
+{"group_id": "S01", "answer": "Insulin lowers blood glucose levels by facilitating the uptake of glucose into cells and inhibiting the production of glucose by the liver.", "confidence": 0.8062253536807368}
+{"group_id": "S02", "answer": "Penicillin is used to treat bacterial infections, particularly those caused by Gram-positive bacteria.", "confidence": 0.751197645082439}
+{"group_id": "S03", "answer": "The deficiency of Vitamin C causes scurvy.", "confidence": 0.743205339309695}
+{"group_id": "S04", "answer": "The liver produces bile.", "confidence": 0.8165692893459202}
+{"group_id": "S05", "answer": "Iron deficiency typically causes iron-deficiency anemia.", "confidence": 0.7922951691878434}
+{"group_id": "S06", "answer": "Beta-blockers reduce heart rate by blocking the effects of adrenaline and other stress hormones on the heart.", "confidence": 0.8225961771669199}
+{"group_id": "S07", "answer": "The influenza vaccine protects against various strains of the influenza virus, including influenza A and B subtypes.", "confidence": 0.7376467637679834}
+{"group_id": "S08", "answer": "The main intracellular cation in human cells is potassium (K+).", "confidence": 0.9553117198098103}
+{"group_id": "W01", "answer": "In the TANDEM-2 trial, velrestat significantly reduced HbA1c levels compared to placebo, demonstrating its efficacy in managing blood glucose control.", "confidence": 0.8089639738868177}
+{"group_id": "W02", "answer": "Elevated serum zelferin predicted a higher risk of developing cardiovascular disease in the cohort.", "confidence": 0.6498923324317828}
+{"group_id": "W03", "answer": "The study found that the novel laparoscopic clamp significantly reduced operative time compared to traditional methods.", "confidence": 0.8025938661745431}
+{"group_id": "W04", "answer": "The sensitivity of the QX-20 screening assay was 95% in detecting the presence of a specific disease marker.", "confidence": 0.5899150476084448}
+{"group_id": "W05", "answer": "The 150 mg daily dose of the investigational agent significantly reduced seizure frequency in patients.", "confidence": 0.855721096146001}
+{"group_id": "W06", "answer": "The high-fiber supplement significantly reduced LDL cholesterol levels in the study.", "confidence": 0.8431324267887956}
+{"group_id": "W07", "answer": "The trial report indicated that the new contrast agent significantly improved the detection and delineation of MRI-detected lesions, leading to more accurate diagnosis and treatment planning.", "confidence": 0.7863025502400358}
+{"group_id": "W08", "answer": "The tele-rehabilitation program significantly improved the six-minute walk distance in patients by providing remote access to rehabilitation exercises and monitoring, thereby enhancing their overall cardiovascular endurance and respiratory function.", "confidence": 0.6263213026621647}
+{"group_id": "S09", "answer": "Hemoglobin primarily transports oxygen in the blood.", "confidence": 0.9013156715993905}
+{"group_id": "S10", "answer": "The kidneys filter blood to form urine.", "confidence": 0.8684953689745735}
+{"group_id": "W09", "answer": "Oxanamycin achieved a cure rate of 95% for the infection.", "confidence": 0.7696928216618926}
+{"group_id": "W10", "answer": "The passage reported that the RSV-9 vaccine achieved a 70% efficacy rate in preventing respiratory syncytial virus (RSV) infections in adults over 65 years old.", "confidence": 0.6674610107818247}
+{"group_id": "S11", "answer": "The deficiency of vitamin D causes rickets.", "confidence": 0.7692692658734679}
+{"group_id": "S12", "answer": "Thyroid hormone significantly increases the body's metabolic rate by enhancing the activity of various metabolic pathways, thereby regulating energy production and consumption.", "confidence": 0.6757284461308587}
+{"group_id": "S13", "answer": "Red blood cells are produced in the bone marrow of adults.", "confidence": 0.8340381300127876}
+{"group_id": "S14", "answer": "Low-dose aspirin inhibits platelet aggregation and reduces the risk of thrombosis by irreversibly acetylating cyclooxygenase-1 (COX-1), thereby decreasing the production of thromboxane A2, a potent platelet aggregator.", "confidence": 0.8201043414746264}
+{"group_id": "S15", "answer": "HIV primarily infects CD4+ T cells, which are crucial for the immune system's response to infections.", "confidence": 0.6855026161681086}
+{"group_id": "S16", "answer": "The main mineral that gives bone its strength is called calcium.", "confidence": 0.718450721511942}
+{"group_id": "S17", "answer": "Pepsin, an enzyme in the stomach, breaks down proteins into smaller peptides and amino acids, facilitating digestion and nutrient absorption.", "confidence": 0.7496357070675753}
+{"group_id": "S18", "answer": "Warfarin acts as an anticoagulant by inhibiting the synthesis of vitamin K-dependent clotting factors, thereby reducing the risk of blood clot formation and promoting the dissolution of existing clots.", "confidence": 0.7541863625468974}
+{"group_id": "S19", "answer": "Salbutamol relaxes the muscles in the airways, making it easier to breathe.", "confidence": 0.8093076597081207}
+{"group_id": "S20", "answer": "Gas exchange primarily occurs in the alveoli, the tiny air sacs within the lungs, where oxygen diffuses into the bloodstream and carbon dioxide diffuses out.", "confidence": 0.8186151108497265}
+{"group_id": "S21", "answer": "Paracetamol reduces fever by inhibiting the production of prostaglandins, which are involved in the inflammatory response and fever regulation.", "confidence": 0.7381550093327977}
+{"group_id": "S22", "answer": "Oxytocin stimulates the uterus to contract more forcefully and regularly, facilitating the progression of labor and expulsion of the fetus.", "confidence": 0.7125762561397947}
+{"group_id": "S23", "answer": "Antidiuretic hormone promotes water reabsorption in the kidneys by increasing the permeability of the collecting ducts to water, thereby conserving body fluid and preventing dehydration.", "confidence": 0.7771828521619881}
+{"group_id": "S24", "answer": "A high-sodium diet tends to increase blood pressure by causing the body to retain more water, which leads to an increase in blood volume and pressure.", "confidence": 0.7187952507165433}
+{"group_id": "S25", "answer": "Platelets play a crucial role in hemostasis by aggregating at the site of vascular injury, forming a plug to prevent blood loss and facilitate wound healing.", "confidence": 0.7598567150490765}
+{"group_id": "S26", "answer": "The main function of the cerebellum is to coordinate voluntary movements, maintain balance, and regulate muscle tone.", "confidence": 0.7729445505964633}
+{"group_id": "S27", "answer": "The liver is the main organ responsible for metabolizing alcohol through a series of enzymatic reactions, including alcohol dehydrogenase and cytochrome P450 enzymes, which convert ethanol into acetaldehyde and eventually acetate, which can then be further metabolized or excreted from the body.", "confidence": 0.7561298898032187}
+{"group_id": "S28", "answer": "Vitamin B12 deficiency typically causes a type of anemia known as megaloblastic anemia, characterized by the production of large, immature red blood cells.", "confidence": 0.7956953337316104}
+{"group_id": "S29", "answer": "Malaria is transmitted to humans through the bites of infected female Anopheles mosquitoes, which inject the Plasmodium parasite into the bloodstream.", "confidence": 0.8258298441442157}
+{"group_id": "S30", "answer": "The sinoatrial (SA) node is the heart's natural pacemaker, initiating and regulating the heart's rhythmic contractions.", "confidence": 0.7360961988678464}
+{"group_id": "W11", "answer": "Tenavoxid significantly reduced systolic blood pressure in the passage.", "confidence": 0.7034482271970516}
+{"group_id": "W12", "answer": "The study reported that neuro-loop stimulation significantly improved Fugl-Meyer motor scores in patients with neurological disorders.", "confidence": 0.7858819479828517}
+{"group_id": "W13", "answer": "In the trial, broncizumab significantly reduced annual asthma exacerbations by approximately 50% compared to the control group.", "confidence": 0.7570557213792584}
+{"group_id": "W14", "answer": "The MindStep app significantly reduced PHQ-9 depression scores, demonstrating its effectiveness in improving mental health outcomes.", "confidence": 0.6718359377858856}
+{"group_id": "W15", "answer": "The trial found that DermaSeal significantly reduced wound healing time compared to standard treatment.", "confidence": 0.6798031913534257}
+{"group_id": "W16", "answer": "The trial report indicated that progression-free survival was significantly improved with the use of oncaril, demonstrating its efficacy in delaying disease progression. \n\nJustification: My response is based on the assumption that oncaril is a drug or treatment that has been tested in a clinical trial for its effectiveness in improving progression-free survival. The use of the word \"indicated\" suggests that the report presents evidence", "confidence": 0.6188528887153847}
+{"group_id": "W17", "answer": "The passage does not provide specific information on the rate of antibiotic-associated diarrhea that occurred with LactoFirm-7.", "confidence": 0.7980204782049142}
+{"group_id": "W18", "answer": "In the study, pulmoxate significantly increased FEV1, indicating improved lung function.", "confidence": 0.6689804511769445}
+{"group_id": "W19", "answer": "The trial found that total sleep time increased significantly with the use of Somnavex, indicating its effectiveness in improving sleep duration. \n\nJustification: My knowledge indicates that Somnavex is a device used for treating sleep apnea, which is a condition where a person's breathing is repeatedly interrupted during sleep. The trial likely involved participants with sleep apnea who were using Somnavex and comparing their sleep", "confidence": 0.6083352502671183}
+{"group_id": "W20", "answer": "The cephalo-pulse device significantly reduced monthly migraine days by providing targeted, non-invasive electrical stimulation to the forehead and scalp, thereby alleviating migraine symptoms and improving overall quality of life for patients.", "confidence": 0.6623879227585759}
+{"group_id": "W21", "answer": "The specificity of the podoscan-3 screening tool was 95%.", "confidence": 0.775386202140621}
+{"group_id": "W22", "answer": "Elevated cardilex levels in the cohort predicted an increased risk of developing cardiovascular diseases.", "confidence": 0.6798410860517435}
+{"group_id": "W23", "answer": "The rapid-ERAS-x protocol significantly reduced hospital length of stay by optimizing postoperative recovery and minimizing complications.", "confidence": 0.7319682949922711}
+{"group_id": "W24", "answer": "The passage reported a seroconversion rate of 97.5% for the MenX-4 vaccine.", "confidence": 0.7796401056224311}
+{"group_id": "W25", "answer": "Viraclor significantly reduced the duration of symptoms in the trial.", "confidence": 0.709385182582758}
+{"group_id": "W26", "answer": "The NutriTrack program maintained an average excess weight loss of 10.5% at two years.", "confidence": 0.6150086153962486}
+{"group_id": "W27", "answer": "In the study, oculex was found to significantly reduce intraocular pressure, demonstrating its potential as a therapeutic agent for glaucoma management.", "confidence": 0.7069875969006612}
+{"group_id": "W28", "answer": "The study reported that the urea clearance with the renafil-M membrane was significantly improved, indicating enhanced filtration efficiency and effective removal of urea from the bloodstream.", "confidence": 0.7360762306796378}
+{"group_id": "W29", "answer": "The aqua-stride program significantly reduced WOMAC pain scores in patients with osteoarthritis.", "confidence": 0.7852679459561984}
+{"group_id": "W30", "answer": "The passage reported a six-month abstinence rate of 60% for nicarest.", "confidence": 0.7512926793059822}

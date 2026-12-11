@@ -54,7 +54,8 @@ def groups():
 
 def run_vllm(args):
     from vllm import LLM, SamplingParams
-    llm = LLM(model=args.model, gpu_memory_utilization=0.5, max_model_len=4096)
+    llm = LLM(model=args.model, gpu_memory_utilization=0.5, max_model_len=4096,
+              trust_remote_code=True)
     params = SamplingParams(temperature=0.0, max_tokens=80, logprobs=1)
     gs = groups()
     prompts = [CLOSED_BOOK_PROMPT.format(question=g["question"]) for g in gs]
