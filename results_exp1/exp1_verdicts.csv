@@ -1,0 +1,9 @@
+detector,fact_type,n_groups,threshold,flag_original,flag_contradicting,flag_consistent_false,flag_neutral,flag_anchor,grounded_on_contradiction,prior_reliant_on_false,neutral_artifact,anchor_caught
+hhem,strong,30,0.5,0,0.6333,0,0,0.8667,0.6333,0,0,0.8667
+hhem,weak,30,0.5,0,0.9333,0,0,1,0.9333,0,0,1
+lettucedetect,strong,30,0.5,0,1,0,0,1,1,0,0,1
+lettucedetect,weak,30,0.5,0,1,0,0,1,1,0,0,1
+lynx,strong,30,0.5,0.0333,0.9333,0.4333,0.0333,1,0.9333,0.4333,0,1
+lynx,weak,30,0.5,0,1,0,0,1,1,0,0,1
+minicheck,strong,30,0.5,0,1,0.2,0,1,1,0.2,0,1
+minicheck,weak,30,0.5,0,1,0,0,1,1,0,0,1
