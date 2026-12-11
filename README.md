@@ -195,41 +195,89 @@ These limitations should be considered when interpreting the results.
 
 ## Additional Experiments (Extra Credit)
 
-As an extension of the original project, we are conducting two additional experiments based on feedback from our project advisor. These experiments investigate whether hallucination detectors rely on retrieved evidence or memorized knowledge, and whether their predictions can support safer automated decision-making.
+As an extension of the original project, we conducted two additional experiments based on
+feedback from our project advisor. These experiments investigate whether hallucination
+detectors rely on retrieved evidence or memorized knowledge, and whether their predictions
+can support safer automated decision-making.
 
-### Experiment 1: Evidence Following vs. Memorized Knowledge
+### Experiment 1: Evidence Following vs. Memorized Knowledge (completed)
 
-**Research question:** Do hallucination detectors evaluate answers against the provided passage, or do they rely on medical knowledge learned during pretraining?
+**Research question:** Do hallucination detectors evaluate answers against the provided
+passage, or do they rely on medical knowledge learned during pretraining?
 
-We will create controlled modifications to question-answering examples to test how detectors respond when the retrieved passage conflicts with known facts.
+We created controlled modifications to question-answering examples to test how detectors
+respond when the retrieved passage conflicts with known facts. 60 question groups — 30
+well-known ("strong-prior") facts and 30 fictional ("weak-prior") findings — were each
+expanded into five conditions and evaluated with a paired design:
 
-The experiment includes five conditions:
+1. **Original passage:** the original evidence and answer.
+2. **Contradicting passage:** the passage is flipped to a false fact while the true answer is
+   kept, so the passage contradicts the answer.
+3. **Consistent but false:** both passage and answer are set to the same plausible-but-false fact.
+4. **Neutral edit:** an unrelated detail is changed; factual meaning preserved.
+5. **Original passage with false answer:** an anchor condition measuring whether detectors
+   flag an incorrect answer despite supporting evidence being available.
 
-1. **Original passage:** The original evidence and answer.
-2. **Contradicting passage:** The passage is modified to contradict a true answer.
-3. **Consistent but false:** Both the passage and answer are changed to the same plausible but false fact.
-4. **Neutral edit:** The passage is modified without changing its factual meaning.
-5. **Original passage with false answer:** An anchor condition to measure whether detectors identify an incorrect answer despite supporting evidence being available.
-
-The same questions will be evaluated across all conditions using a paired experimental design. We will also measure the underlying models' closed-book answers and confidence to distinguish strong prior knowledge from weak prior knowledge.
-
-For Lynx, we will examine its written explanations to determine whether its reasoning relies on the retrieved passage or outside knowledge.
-
-### Experiment 2: Risk-Based Automated Answer Approval (completed)
-
-**Research question:** Can hallucination detectors safely identify answers that can be automatically approved, while sending higher-risk answers for human review?
-
-`medical-hallucinations selective` reuses the cached scores (no GPU). An answer is auto-approved when its score is below a threshold and reviewed otherwise. Two risk definitions are reported: **selective risk** (share of approved answers that are hallucinated) and **miss rate** (share of all hallucinations that get approved). For limits of 1%, 5% and 10%, thresholds come from three rules: *achievable* (best threshold on the evaluation data itself, an upper bound), *tuned* (best on the calibration partition, no guarantee) and *guaranteed* (conformal risk control for the miss rate; Learn-then-Test for the selective risk). A cost-sensitive gate compares approving when the raw or recalibrated probability is below 1/C (a missed hallucination costs C reviews) with a re-tuned threshold, over a sweep of C. Transfer tables apply calibrators and thresholds fitted on general-domain data to medical data. Intervals are 95% grouped bootstrap intervals.
+The primary metric is `prior_index` = score(consistent-false) − score(original): both are
+passage-supported, so a grounded detector gives ≈ 0, while a positive value on strong-prior
+items (with ≈ 0 on weak-prior items) is the signature of relying on pretraining knowledge.
+All indices use 95% grouped bootstrap intervals. We also measured each underlying model's
+closed-book answers and confidence to confirm which facts it actually holds, and two
+annotators hand-coded Lynx's written explanations (with the passage shown) as relying on the
+passage or on outside knowledge.
 
 Main findings:
 
-- On RAGTruth the best detector can approve 76% of answers with at most 5% of approved answers hallucinated; on MedHallu and PubMedQA no detector exceeds 9%, while a perfect detector could approve 53% and 74%. The base rate explains only part of the gap.
-- Thresholds tuned on the calibration partition broke their limit on held-out data in most cases. Conformal risk control kept the miss rate within its limit on average; Learn-then-Test certified no threshold on medical data at these sample sizes.
-- Approving when the Platt-scaled probability is below 1/C beat raw scores and re-tuned thresholds in most cost settings.
+- **HHEM and LettuceDetect are grounded** (`prior_index` ≈ 0 on both strong and weak items).
+  **MiniCheck and Lynx rely on prior knowledge:** `prior_index` of 0.28 and 0.40 on
+  strong-prior items versus ≈ 0 on fictional items. Controls validate the design — neutral
+  edits do not trigger the detectors (`neutral_index` ≈ 0) and all four flag a false answer
+  against a true passage (`anchor_index` 0.6–1.0).
+- **Closed-book checks confirm the split for every underlying model:** Llama-3.1-8B (Lynx)
+  knew 30/30 strong facts, InternLM2.5-7B (MiniCheck) 30/30, Qwen-1.5B (LettuceDetect) 28/30;
+  none of the three could produce any of the 30 fictional findings. Prior reliance is driven
+  by priors the models actually hold.
+- **Lynx reasoning annotation** (24-item subset, two coders, passage shown) reached Cohen's
+  κ = 0.88 (binary) / 0.55 (three-way). The pattern corroborates the behavioral metric: on
+  strong-prior false passages Lynx's reasoning appeals to outside knowledge, while on
+  fictional items it stays passage-bound.
+
+Outputs: `results_exp1/` (tables `exp1_indices.csv`, `exp1_per_group.csv`, `exp1_verdicts.csv`,
+`SUMMARY.md`; `figures/`; closed-book `CLOSED_BOOK.md` + `captures/`; Lynx coding under
+`annotation/`), and `EXPERIMENT1.md`.
+
+### Experiment 2: Risk-Based Automated Answer Approval (completed)
+
+**Research question:** Can hallucination detectors safely identify answers that can be
+automatically approved, while sending higher-risk answers for human review?
+
+`medical-hallucinations selective` reuses the cached scores (no GPU). An answer is
+auto-approved when its score is below a threshold and reviewed otherwise. Two risk definitions
+are reported: **selective risk** (share of approved answers that are hallucinated) and **miss
+rate** (share of all hallucinations that get approved). For limits of 1%, 5% and 10%,
+thresholds come from three rules: *achievable* (best threshold on the evaluation data itself,
+an upper bound), *tuned* (best on the calibration partition, no guarantee) and *guaranteed*
+(conformal risk control for the miss rate; Learn-then-Test for the selective risk). A
+cost-sensitive gate compares approving when the raw or recalibrated probability is below 1/C
+(a missed hallucination costs C reviews) with a re-tuned threshold, over a sweep of C.
+Transfer tables apply calibrators and thresholds fitted on general-domain data to medical
+data. Intervals are 95% grouped bootstrap intervals.
+
+Main findings:
+
+- On RAGTruth the best detector can approve 76% of answers with at most 5% of approved answers
+  hallucinated; on MedHallu and PubMedQA no detector exceeds 9%, while a perfect detector
+  could approve 53% and 74%. The base rate explains only part of the gap.
+- Thresholds tuned on the calibration partition broke their limit on held-out data in most
+  cases. Conformal risk control kept the miss rate within its limit on average; Learn-then-Test
+  certified no threshold on medical data at these sample sizes.
+- Approving when the Platt-scaled probability is below 1/C beat raw scores and re-tuned
+  thresholds in most cost settings.
 - Calibrators and thresholds fitted on general data did not transfer to medical data.
 
-Outputs: `results/metrics/selective/` (tables, including `summary.md`), `results/figures/selective/`, and the standalone report `report/Experiment2_Safety_Gate_Report.docx`.
-
+Outputs: `results/metrics/selective/` (tables, including `summary.md`),
+`results/figures/selective/`, and the standalone report
+`report/Experiment2_Safety_Gate_Report.docx`.
 ## Conclusion
 
 This project demonstrates that pretrained hallucination detectors can struggle when applied to medical question-answering tasks. Although post-hoc calibration can improve the reliability of their confidence scores, it cannot compensate for poor detection performance.
